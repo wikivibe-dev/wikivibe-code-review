@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
-const SCRIPT = new URL('./extract-problem.mjs', import.meta.url).pathname;
+const SCRIPT = fileURLToPath(new URL('./extract-problem.mjs', import.meta.url));
 
 function run(body) {
   const dir = mkdtempSync(join(tmpdir(), 'wikivibe-extract-problem-'));
@@ -46,4 +47,18 @@ test('returns not found for a missing or short section', () => {
 
 test('accepts only h2 and h3 headings', () => {
   assert.deepEqual(run('# Problem\nThis is intentionally not a valid section heading.'), { found: false });
+});
+
+test('skips a short candidate and extracts the next useful section', () => {
+  const result = run('## Summary\nShort.\n## Problem: retry state\nThe worker loses the record after a timeout and cannot recover it.');
+  assert.equal(result.found, true);
+  assert.equal(result.heading, 'Problem');
+  assert.match(result.content, /worker loses/);
+});
+
+test('ignores headings inside fenced code blocks and accepts indentation', () => {
+  const result = run('```md\n## Problem\nnot the PR context\n```\n  ## Why\nThe external callback is retried forever and exhausts the queue capacity.');
+  assert.equal(result.found, true);
+  assert.equal(result.heading, 'Why');
+  assert.doesNotMatch(result.content, /not the PR context/);
 });

@@ -1,0 +1,13 @@
+{
+  "name": "wikivibe-code-review",
+  "version": "1.0.0",
+  "description": "Universal GitHub pull request review skill and CLI",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "wikivibe-review": "./scripts/cli.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "validate": "node scripts/validate-artifact.mjs"
+  }
+}

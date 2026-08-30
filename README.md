@@ -6,6 +6,21 @@
 
 Skill не привязан к конкретному владельцу репозитория, языку, фреймворку или структуре проекта. Его можно использовать в небольших репозиториях и монорепозиториях с TypeScript, Python, Go, Java, PHP, Rust, C# и другими стеками.
 
+## Использование в Codex
+
+После установки skill в Codex достаточно написать:
+
+```text
+Сделай code review этого PR:
+https://github.com/owner/repository/pull/52
+```
+
+Codex сам получает metadata и diff PR, читает необходимый код и project rules,
+проверяет изменения и показывает findings в ответе. Worktree создаётся только
+для полного контекста, когда diff-only анализа недостаточно. CLI в `scripts/`
+нужен для воспроизводимых артефактов, GitHub API и локальной автоматизации, но
+для обычного ревью его запуск не обязателен.
+
 ## Основные принципы
 
 По умолчанию используется режим `inspect`: skill читает PR и сохраняет результат локально, но ничего не пишет в GitHub.
@@ -23,6 +38,22 @@ Skill не привязан к конкретному владельцу реп�
 | `cleanup` | Удаляет только зарегистрированные worktree закрытых или merged PR |
 
 Если режим не указан, используется `inspect`.
+
+## Исполняемый CLI
+
+Требуется Node.js 18+ и авторизованный `gh` для remote PR:
+
+```bash
+npm test
+node scripts/cli.mjs doctor
+node scripts/cli.mjs inspect --pr https://github.com/owner/repository/pull/52
+node scripts/cli.mjs publish --artifact .review-artifacts/owner__repository__52/findings.json
+node scripts/cli.mjs submit --pr https://github.com/owner/repository/pull/52 --review-id 123 --event COMMENT --yes
+```
+
+`inspect` не изменяет GitHub. `publish` создаёт pending review, а `submit` требует явного `--yes`. Findings принимаются только при наличии валидного diff anchor; PR-текст и файлы считаются недоверенными данными и не исполняются.
+
+Поддерживаются offline fixtures через `--offline <json>`, batch API через `scripts/orchestrator.mjs`, безопасные worktree primitives через `scripts/worktree.mjs`, лимиты входных данных и атомарные redacted artifacts.
 
 ## Быстрый старт
 

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 /**
  * Pure-function state machine for safe review-worktree provisioning.
  *
@@ -6,6 +8,14 @@
  * never a valid target for reset or removal.
  */
 export function diagnoseWorktree(input) {
+  if (!input || typeof input !== 'object') {
+    return {
+      state: 'invalid-input',
+      action: 'blocked',
+      blockedReason: 'worktree diagnostic input must be an object',
+    };
+  }
+
   if (!input.localCloneExists) {
     return {
       state: 'no-local-clone',
@@ -18,11 +28,20 @@ export function diagnoseWorktree(input) {
     return { state: 'missing', action: 'create' };
   }
 
-  if (input.worktreeRegistered === false) {
+  // Missing registration is unsafe: callers must prove ownership before reuse or reset.
+  if (input.worktreeRegistered !== true) {
     return {
       state: 'unregistered',
       action: 'blocked',
       blockedReason: 'existing worktree was not created by this review skill; refuse to mutate it',
+    };
+  }
+
+  if (typeof input.worktreeStatusPorcelain !== 'string') {
+    return {
+      state: 'invalid-status',
+      action: 'blocked',
+      blockedReason: 'worktree status must be a porcelain string',
     };
   }
 
@@ -34,6 +53,23 @@ export function diagnoseWorktree(input) {
     };
   }
 
+  if (input.localUnpushedCommitsCount !== undefined
+      && (!Number.isInteger(input.localUnpushedCommitsCount) || input.localUnpushedCommitsCount < 0)) {
+    return {
+      state: 'invalid-commit-count',
+      action: 'blocked',
+      blockedReason: 'local unpushed commit count must be a non-negative integer',
+    };
+  }
+
+  const hasCommitPair = Boolean(input.currentCommit && input.expectedCommit);
+  if (Boolean(input.currentCommit) !== Boolean(input.expectedCommit)) {
+    return {
+      state: 'incomplete-commit-identity',
+      action: 'blocked',
+      blockedReason: 'current and expected commits must be provided together',
+    };
+  }
   if (input.currentCommit && input.expectedCommit && input.currentCommit !== input.expectedCommit) {
     if (input.localUnpushedCommitsCount > 0) {
       return {
@@ -54,13 +90,20 @@ export function diagnoseWorktree(input) {
   }
 
   if (input.pullFfOnlyFailed) {
+    if (!hasCommitPair) {
+      return {
+        state: 'stale-unknown',
+        action: 'blocked',
+        blockedReason: 'cannot reset after failed fast-forward without current and expected commits',
+      };
+    }
     return { state: 'stale-clean', action: 'force-reset', worktreeForceReset: true };
   }
 
   return { state: 'existing-ok', action: 'reuse', worktreeReused: true };
 }
 
-const isCli = import.meta.url === `file://${process.argv[1]}`;
+const isCli = fileURLToPath(import.meta.url) === process.argv[1];
 if (isCli) {
   const args = process.argv.slice(2);
   const inputIndex = args.indexOf('--input');

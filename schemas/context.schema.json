@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlexMi64/wikivibe-code-review/schemas/context.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "prUrl", "pr", "diff", "warnings", "instructionsLoaded", "coverage"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1" },
+    "prUrl": { "type": "string", "format": "uri" },
+    "pr": { "type": "object" },
+    "problem": { "type": "object" },
+    "diff": { "type": "object", "required": ["changedFiles", "byFile"], "properties": { "changedFiles": { "type": "array", "items": { "type": "string" } }, "byFile": { "type": "array", "items": { "type": "object" } } } },
+    "commits": { "type": "array", "items": { "type": "object" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "instructionsLoaded": { "type": "array", "items": { "type": "object" } },
+    "coverage": { "$ref": "findings.schema.json#/$defs/coverage" },
+    "stackDetected": { "type": "array", "items": { "type": "string" } },
+    "repoLocalPath": { "type": ["string", "null"] },
+    "worktreePath": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

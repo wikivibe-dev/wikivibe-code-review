@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlexMi64/wikivibe-code-review/schemas/batch.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "timestamp", "workspaceRoot", "artifactsDir", "prUrls", "results"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "group": { "type": ["string", "null"] },
+    "workspaceRoot": { "type": "string", "minLength": 1 },
+    "artifactsDir": { "type": "string", "minLength": 1 },
+    "prUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "results": { "type": "array", "items": { "type": "object", "required": ["prUrl", "id", "status", "verdict", "findingsTotal"] } },
+    "skipped": { "type": "array", "items": { "type": "object" } }
+  },
+  "additionalProperties": true
+}

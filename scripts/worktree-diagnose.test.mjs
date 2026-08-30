@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { diagnoseWorktree } from './worktree-diagnose.mjs';
 
 function input(overrides = {}) {
@@ -24,12 +25,18 @@ test('blocks when the local clone is missing', () => {
   assert.match(result.blockedReason, /no local clone/);
 });
 
+test('blocks malformed commit state instead of guessing', () => {
+  assert.equal(diagnoseWorktree(input({ worktreeExists: true, localUnpushedCommitsCount: -1 })).action, 'blocked');
+  assert.equal(diagnoseWorktree(input({ worktreeExists: true, currentCommit: 'old' })).action, 'blocked');
+});
+
 test('creates a missing worktree', () => {
   assert.deepEqual(diagnoseWorktree(input()), { state: 'missing', action: 'create' });
 });
 
 test('refuses an unregistered or dirty worktree', () => {
   assert.equal(diagnoseWorktree(input({ worktreeExists: true, worktreeRegistered: false })).action, 'blocked');
+  assert.equal(diagnoseWorktree(input({ worktreeExists: true, worktreeRegistered: undefined })).action, 'blocked');
   assert.equal(diagnoseWorktree(input({ worktreeExists: true, worktreeStatusPorcelain: ' M file' })).action, 'blocked');
 });
 
@@ -55,6 +62,10 @@ test('allows reset only for a clean worktree without local commits', () => {
     localUnpushedCommitsCount: 1,
   }));
   assert.equal(blocked.action, 'blocked');
+
+  const unknown = diagnoseWorktree(input({ worktreeExists: true, pullFfOnlyFailed: true }));
+  assert.equal(unknown.action, 'blocked');
+  assert.match(unknown.blockedReason, /without current and expected commits/);
 });
 
 test('CLI reads JSON input and returns a JSON result', () => {
@@ -63,7 +74,7 @@ test('CLI reads JSON input and returns a JSON result', () => {
   writeFileSync(file, JSON.stringify(input({ localCloneExists: false })), 'utf8');
   try {
     const output = execFileSync('node', [
-      new URL('./worktree-diagnose.mjs', import.meta.url).pathname,
+      fileURLToPath(new URL('./worktree-diagnose.mjs', import.meta.url)),
       '--input',
       file,
     ], { encoding: 'utf8' });

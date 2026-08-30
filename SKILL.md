@@ -9,6 +9,58 @@ metadata:
 
 # Universal GitHub Code Review
 
+## Codex-first execution contract
+
+Этот skill предназначен прежде всего для запуска внутри Codex. CLI-скрипты в
+`scripts/` являются вспомогательными инструментами и не заменяют работу
+агента. После установки skill пользователь может передать обычный запрос:
+
+```text
+Сделай code review этого PR:
+https://github.com/owner/repository/pull/52
+```
+
+В таком запуске агент обязан сам выполнить полный review в режиме `inspect`:
+
+1. разобрать URL PR;
+2. получить metadata, commits, files, diff и существующие review threads через
+   доступный GitHub MCP или `gh`;
+3. определить, нужен ли detached worktree; для простого diff-only review не
+   создавать worktree без необходимости;
+4. прочитать изменённый код, необходимое окружение и применимые project rules;
+5. проверить correctness, security, reliability, performance, contracts и
+   tests;
+6. сформировать только подтверждённые actionable findings с точными строками
+   diff;
+7. сохранить локальные `findings.json` и `context.json`, если доступна запись
+   файлов;
+8. показать пользователю итоговое ревью непосредственно в ответе.
+
+Если пользователь не просил публикацию, агент не создаёт комментарии, не
+отправляет review, не resolve-ит threads и не меняет репозиторий на GitHub.
+Если пользователь говорит «опубликуй ревью», сначала создать только pending
+review и отдельно запросить подтверждение перед submit.
+
+Отсутствие CLI не блокирует ревью: использовать доступные инструменты Codex
+для GitHub и файлов. Отсутствие локального clone не блокирует diff-only review;
+нужно явно указать ограничение. Не отвечать, что «LLM engine не подключён» —
+сам Codex является review engine в этом сценарии.
+
+### Обязательный формат ответа Codex
+
+Итог должен содержать:
+
+- verdict: `approve`, `needs changes` или `blocked`;
+- количество `Critical`, `Major`, `Minor` findings;
+- каждый finding: файл, строка, severity, проблема, impact и рекомендация;
+- coverage: diff-only или full-context;
+- состояние existing threads;
+- факт публикации: `not published`, если запись не запрошена;
+- warnings и непроверенные участки.
+
+Не считать отсутствие findings доказательством корректности, если diff или
+окружение прочитаны не полностью.
+
 ## Предусловия
 
 Для remote PR review нужны Node.js 18 или новее, `git` и настроенный GitHub MCP

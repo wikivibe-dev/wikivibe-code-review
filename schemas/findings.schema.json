@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlexMi64/wikivibe-code-review/schemas/findings.schema.json",
+  "type": "object",
+  "required": ["schemaVersion", "prUrl", "owner", "repo", "number", "mode", "status", "verdict", "review"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1" },
+    "prUrl": { "type": "string", "format": "uri" },
+    "owner": { "type": "string", "minLength": 1 },
+    "repo": { "type": "string", "minLength": 1 },
+    "number": { "type": "integer", "minimum": 1 },
+    "mode": { "enum": ["inspect", "publish", "submit", "orchestrator", "cleanup"] },
+    "status": { "enum": ["ok", "partial", "blocked"] },
+    "verdict": { "enum": ["approve", "needs changes", "inconclusive", "blocked"] },
+    "summary": { "type": "string" },
+    "review": {
+      "type": "object",
+      "required": ["head", "base", "findings", "coverage", "threadActions"],
+      "properties": {
+        "head": { "$ref": "#/$defs/ref" },
+        "base": { "$ref": "#/$defs/ref" },
+        "problemContext": { "type": ["string", "null"] },
+        "problemHeading": { "type": ["string", "null"] },
+        "repoLocalPath": { "type": ["string", "null"] },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "threadActions": { "type": "array", "items": { "type": "object" } },
+        "existingThreads": { "type": "array", "items": { "type": "object" } },
+        "pendingReviewId": { "type": ["string", "integer", "null"] },
+        "pendingReviewUrl": { "type": ["string", "null"] },
+        "submittedAt": { "type": ["string", "null"] },
+        "submitEvent": { "enum": ["APPROVE", "REQUEST_CHANGES", "COMMENT", null] }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "required": ["sha"],
+      "properties": { "ref": { "type": ["string", "null"] }, "sha": { "type": "string", "pattern": "^[0-9a-fA-F]{7,64}$" } },
+      "additionalProperties": true
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["diffComplete", "filesTotal", "filesInspected", "localCodeAvailable"],
+      "properties": {
+        "diffComplete": { "type": "boolean" },
+        "filesTotal": { "type": "integer", "minimum": 0 },
+        "filesInspected": { "type": "integer", "minimum": 0 },
+        "localCodeAvailable": { "type": "boolean" },
+        "checks": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": true
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "severity", "category", "file", "lineStart", "lineEnd", "side", "problem", "impact", "recommendation", "evidence", "confidence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^F-[0-9]{3,}$" },
+        "severity": { "enum": ["Critical", "Major", "Minor"] },
+        "category": { "type": "string", "minLength": 1 },
+        "file": { "type": "string", "minLength": 1 },
+        "lineStart": { "type": "integer", "minimum": 1 },
+        "lineEnd": { "type": "integer", "minimum": 1 },
+        "side": { "enum": ["new", "old", "context"] },
+        "problem": { "type": "string", "minLength": 1 },
+        "impact": { "type": "string", "minLength": 1 },
+        "recommendation": { "type": "string", "minLength": 1 },
+        "suggestedComment": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fingerprint": { "type": "string" },
+        "links": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
