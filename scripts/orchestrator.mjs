@@ -1,4 +1,4 @@
-import { inspect } from './cli.mjs';
+import { inspect } from './inspect.mjs';
 import { parsePrUrl } from './pr-url.mjs';
 export async function orchestrate({ prUrls, artifactsDir, provider, offlineByUrl = {} }) {
   const results = [];
