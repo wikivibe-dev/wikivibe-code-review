@@ -88,7 +88,7 @@ group: release-review
 Склонируйте репозиторий:
 
 ```bash
-git clone https://github.com/AlexMi64/wikivibe-code-review.git
+git clone https://github.com/wikivibe-dev/wikivibe-code-review.git
 ```
 
 Затем подключите каталог `wikivibe-code-review` в общий каталог skills проекта. Конкретный путь зависит от ассистента: например, `.agents/skills/wikivibe-code-review`, `.claude/skills/wikivibe-code-review`, `.cursor/skills/wikivibe-code-review` или `.opencode/skills/wikivibe-code-review`.
