@@ -160,3 +160,9 @@ node --test scripts/worktree-diagnose.test.mjs
 ## Лицензия
 
 MIT
+
+## Разработка и контракты WikiVibe
+
+[Правила для разработчиков и ИИ](AGENTS.md) · [Контракт проекта](specs/README.md) · [Общий порядок работы WikiVibe](https://github.com/wikivibe-dev/.github/blob/main/CONTRIBUTING.md)
+
+Проверяйте изменения с npm test и локальными примерами. Для доступа к реальному PR используйте только предоставленный доступ к этому репозиторию.
