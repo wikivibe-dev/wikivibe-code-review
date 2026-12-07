@@ -4,15 +4,28 @@ on:
   pull_request:
   push:
     tags: ['**']
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-slim
-    strategy:
-      matrix:
-        node: [18, 20, 22]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - run: npm test
+          node-version: 18
+      - name: Тесты на Node 18
+        run: npm test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Тесты на Node 20
+        run: npm test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Тесты на Node 22
+        run: npm test
