@@ -1,7 +1,9 @@
 name: CI
 on:
-  push:
+  workflow_dispatch:
   pull_request:
+  push:
+    tags: ['**']
 jobs:
   test:
     runs-on: ubuntu-slim
